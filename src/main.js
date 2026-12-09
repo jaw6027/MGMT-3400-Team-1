@@ -3,6 +3,9 @@ import { activityTypes } from "./activity-types.js";
 import { trips } from "./trips.js";
 import { setupTrips, tripDetails } from "./trips-ui.js";
 import { setupAudience } from "./audience-ui.js";
+import { testimonialSection } from "./testimonials-ui.js";
+import { priceEvidence, setupDemoCheckout } from "./checkout-ui.js";
+import { faqSection } from "./faq.js";
 import {
   createSubmission,
   readSubmissions,
@@ -111,9 +114,11 @@ document.querySelector("#app").innerHTML = `
       <p class="demo-disclaimer">A little heads-up: these are sample listings and local organizer submissions, not live availability. Seasonal timeframes are typical, not confirmed dates. Unknown prices must be checked with the organizer. Check the official website for current prices, hours, tickets, and age restrictions.</p>
     </section>
     <section class="trip-invitation"><div><div class="eyebrow">WORTH A LITTLE DRIVE</div><h2>Your next adventure could be just outside the city.</h2><p>Choose a starting city, a type of fun, and how far you want to go.</p></div><button class="secondary" id="open-trips">Find a nearby trip ${icon("arrow")}</button></section>
+    ${testimonialSection({ escape })}
+    ${faqSection()}
     <section class="bottom-banner"><div class="banner-flower" aria-hidden="true">✳︎</div><div><h2>Your next good memory is out there.</h2><p>Save a few favorites. Leave a little room for the unexpected.</p></div><button id="banner-plans">Make a little plan ${icon("arrow")}</button></section>
   </main>
-  <footer><a class="brand footer-brand" href="#" aria-label="Alpas home">${logo}</a><p>A little discovery. A lot of possibility.</p><button class="text-button" id="audience-nav">Audience insights</button><span>Made for going places. © ${new Date().getFullYear()} Alpas</span></footer>
+  <footer><a class="brand footer-brand" href="#" aria-label="Alpas home">${logo}</a><p>A little discovery. A lot of possibility.</p><a class="text-button" href="#faq">FAQ</a><a class="text-button" href="#app-reviews">App reviews</a><button class="text-button" id="receipts-nav">Demo receipts</button><button class="text-button" id="audience-nav">Audience insights</button><span>Made for going places. © ${new Date().getFullYear()} Alpas</span></footer>
   <dialog id="details-dialog" aria-labelledby="dialog-title"><button class="dialog-close icon-button" aria-label="Close dialog">${icon("close")}</button><div id="dialog-content"></div></dialog>
 `;
 
@@ -270,7 +275,7 @@ function showDetails(id) {
     return;
   }
   openDialog(
-    `<img class="dialog-image" src="/images/${escape(item.image)}.svg" alt="" width="800" height="500"><div class="dialog-body"><div class="eyebrow">${escape(item.city.toUpperCase())} / ${escape(item.category.toUpperCase())}</div><h2 id="dialog-title">${escape(item.title)}</h2><p class="venue">${icon("pin")}${escape(item.venue)}</p><p class="description">${escape(item.description)}</p><p class="availability-note"><strong>When to go</strong> ${escape(timingLabel(item))}</p>${item.source === "organizer" ? `<p class="submission-note">Added by ${escape(item.organizer)} · Local browser submission, not publicly published or verified.</p>` : ""}<div class="detail-facts"><span>${icon("clock")} ${escape(item.duration)}</span><span>${icon("sun")} ${escape(item.time)}</span><strong>${escape(priceLabel(item))}</strong></div><p class="price-note">${item.source === "organizer" ? "Local organizer submission · Not verified." : "Demo listing · Prices are estimates; seasonal dates are typical, not confirmed."} Confirm admission, dates, availability, and restrictions with the venue.</p><div class="dialog-actions"><a class="primary" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer">Official website ${icon("external")}<span class="sr-only"> (opens in a new tab)</span></a><button class="secondary" id="dialog-save" data-save="${escape(item.id)}"></button></div></div>`,
+    `<img class="dialog-image" src="/images/${escape(item.image)}.svg" alt="" width="800" height="500"><div class="dialog-body"><div class="eyebrow">${escape(item.city.toUpperCase())} / ${escape(item.category.toUpperCase())}</div><h2 id="dialog-title">${escape(item.title)}</h2><p class="venue">${icon("pin")}${escape(item.venue)}</p><p class="description">${escape(item.description)}</p><p class="availability-note"><strong>When to go</strong> ${escape(timingLabel(item))}</p>${item.source === "organizer" ? `<p class="submission-note">Added by ${escape(item.organizer)} · Local browser submission, not publicly published or verified.</p>` : ""}<div class="detail-facts"><span>${icon("clock")} ${escape(item.duration)}</span><span>${icon("sun")} ${escape(item.time)}</span><strong>${escape(priceLabel(item))}</strong></div><p class="price-note">${item.source === "organizer" ? "Local organizer submission · Not verified." : "Demo listing · Prices are estimates; seasonal dates are typical, not confirmed."} Confirm admission, dates, availability, and restrictions with the venue.</p><div class="dialog-actions"><a class="primary" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer">Official website ${icon("external")}<span class="sr-only"> (opens in a new tab)</span></a><button class="secondary" id="dialog-save" data-save="${escape(item.id)}"></button></div>${priceEvidence(item, escape)}${testimonialSection({ listingId: item.id, escape })}</div>`,
   );
   updateDialogSave(id);
 }
@@ -383,6 +388,7 @@ document
   );
 const dialog = document.querySelector("#details-dialog");
 setupAudience(openDialog);
+setupDemoCheckout(openDialog, escape);
 document
   .querySelector(".dialog-close")
   .addEventListener("click", () => dialog.close());

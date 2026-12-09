@@ -1911,3 +1911,140 @@ body:has(dialog[open]) {
     max-width: 100%;
   }
 }
+
+#app-reviews {
+  width: min(1120px, calc(100% - 40px));
+  margin: 64px auto;
+  scroll-margin-top: 96px;
+}
+
+#event-reviews {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+  padding-top: 24px;
+}
+
+.testimonials h2,
+.testimonials h3 {
+  margin: 0 0 12px;
+}
+
+.testimonial-notice {
+  margin: 0 0 16px;
+  font-weight: 700;
+}
+
+.testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+
+.testimonial-card {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.testimonial-card blockquote,
+.testimonial-card p,
+.testimonial-empty {
+  margin: 0;
+}
+
+.testimonial-card p {
+  overflow-wrap: anywhere;
+}
+
+.testimonial-card figcaption {
+  margin-top: 12px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.checkout-section {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+  padding-top: 24px;
+}
+
+.checkout-section h3,
+.checkout-section h4 {
+  margin: 0;
+}
+
+.checkout-section a {
+  text-decoration: underline;
+}
+
+#demo-checkout,
+.demo-confirmation {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+#demo-quantity {
+  margin: 0 8px;
+}
+
+#demo-checkout output {
+  font-weight: 700;
+}
+
+#demo-checkout button {
+  display: block;
+  margin-top: 14px;
+}
+
+#demo-checkout-status:empty {
+  margin: 0;
+}
+
+.receipt-list {
+  padding-left: 24px;
+}
+
+.receipt-list p {
+  margin: 5px 0;
+}
+
+.receipt-list li + li {
+  margin-top: 16px;
+}
+
+.receipt-reference {
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+
+#faq {
+  width: min(880px, calc(100% - 40px));
+  margin: 64px auto;
+  scroll-margin-top: 96px;
+}
+
+#faq details {
+  border-bottom: 1px solid var(--line);
+}
+
+#faq details:first-of-type {
+  border-top: 1px solid var(--line);
+}
+
+#faq summary {
+  padding: 16px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#faq details p {
+  margin: 0;
+  padding: 0 0 16px;
+  line-height: 1.55;
+}

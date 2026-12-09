@@ -1,10 +1,11 @@
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, mkdirSync, existsSync, writeFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
 import { validateResponse } from "../src/audience.js";
 import { selectionOptions } from "./options.js";
+import { getPublishedTestimonials, importTestimonials } from "./testimonials.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 export function openDatabase(path) {
@@ -69,22 +70,51 @@ export function importResponses(db, rows, source = "survey") {
   } catch (error) { db.exec("ROLLBACK"); throw error; }
 }
 
+function addDemoTestimonials(db) {
+  const fixture = readFileSync(new URL("../src/demo-testimonials.json", import.meta.url), "utf8");
+  return importTestimonials(db, JSON.parse(fixture), "fictional-demo");
+}
+
+function exportTestimonials(db) {
+  const output = resolve(root, "src", "published-testimonials.json");
+  const temporary = resolve(root, "local-data", `testimonials-${randomUUID()}.json`);
+  const rows = getPublishedTestimonials(db);
+  try {
+    writeFileSync(temporary, JSON.stringify(rows, null, 2) + "\n");
+    renameSync(temporary, output);
+  } finally {
+    rmSync(temporary, { force: true });
+  }
+  return rows.length;
+}
+
 function main() {
   const [command, inputPath] = process.argv.slice(2);
-  if (!["init", "demo", "import", "survey", "report"].includes(command) || (["import", "survey"].includes(command) && !inputPath)) {
-    throw new Error("Usage: node database/manage.js init|demo|report OR import|survey <responses.json>");
+  const commands = ["init", "demo", "import", "survey", "report", "testimonials-import", "testimonials-export", "testimonials-demo"];
+  if (!commands.includes(command) || (["import", "survey", "testimonials-import"].includes(command) && !inputPath)) {
+    throw new Error("Usage: node database/manage.js init|demo|report|testimonials-demo|testimonials-export OR import|survey|testimonials-import <file.json>");
   }
-  const path = resolve(root, "local-data", command === "demo" || (command === "report" && inputPath === "demo") ? "alpas-fictional-demo.sqlite" : "alpas-customers.sqlite");
+  const useDemo = ["demo", "testimonials-demo"].includes(command) || (command === "report" && inputPath === "demo");
+  const path = resolve(root, "local-data", useDemo ? "alpas-fictional-demo.sqlite" : "alpas-customers.sqlite");
   if (command === "demo" && existsSync(path)) throw new Error("Demo database already exists; it was left unchanged");
-  if (command === "report" && !existsSync(path)) throw new Error("Run npm run db:init first");
+  if (["report", "testimonials-export", "testimonials-demo"].includes(command) && !existsSync(path)) {
+    throw new Error(useDemo ? "Run npm run db:demo first" : "Run npm run db:init first");
+  }
   const db = openDatabase(path);
   try {
     if (command === "import") console.log(`Imported ${importAudience(db, readFileSync(resolve(inputPath), "utf8"))} browser-demo responses.`);
     if (command === "survey") console.log(`Imported ${importResponses(db, JSON.parse(readFileSync(resolve(inputPath), "utf8")))} survey responses.`);
+    if (command === "testimonials-import") {
+      const rows = JSON.parse(readFileSync(resolve(inputPath), "utf8"));
+      console.log(`Imported ${importTestimonials(db, rows, "approved-customer")} approved testimonials.`);
+    }
+    if (command === "testimonials-export") console.log(`Exported ${exportTestimonials(db)} approved testimonials.`);
+    if (command === "testimonials-demo") console.log(`Added ${addDemoTestimonials(db)} fictional testimonials.`);
     if (command === "demo") {
       db.exec("BEGIN");
       try {
         for (const row of JSON.parse(readFileSync(new URL("./fictional-responses.json", import.meta.url), "utf8"))) addResponse(db, row, "fictional-demo");
+        addDemoTestimonials(db);
         db.exec("COMMIT");
       } catch (error) { db.exec("ROLLBACK"); throw error; }
     }

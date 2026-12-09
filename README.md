@@ -51,7 +51,7 @@ Each submission counts as a response, including repeat submissions. Results meas
 
 ## Listing data limits
 
-This is an initial prototype using **sample listings and estimated USD prices**, not live events, availability, or verified current pricing. Links lead to official websites for confirmation and booking. Opening hours, age policies, reservations, and extra purchases can vary. Saves are local to one browser; there is no account, server, payment flow, or cloud synchronization.
+This prototype uses **sample listings** with estimates in USD unless a published price source is shown. Links lead to official websites for current dates, prices, availability, and booking. Saves and demo receipts are local to one browser. Live payments, accounts, and cloud synchronization require a backend.
 
 Edit the curated data in `src/catalog.js`. Each activity has a stable ID, city, title, venue, category, estimated price (or `null` when unknown), time of day, duration, illustration, description, and official URL. Optional `season` and `timing` fields describe typical seasonal availability. Kern County Fair and Village Fest are fall ideas; CALM HolidayLights and the Christmas Parade are winter ideas. These timeframes do not confirm upcoming dates. Haggin Oaks is labeled as a recurring market, not a once-a-year event. Unknown prices are excluded from budget filters, sorted after known prices, and flagged separately in plan totals. Before production, connect a licensed event provider through a server, use actual dates and availability, and distinguish admission from food/drink minimums and fees. Keep provider credentials on the server.
 
@@ -81,3 +81,15 @@ CHROMIUM_PATH=/path/to/chromium npm run test:e2e
 The production build is written to `dist/` and can be deployed to a static website host. No deployment is configured by this repository.
 
 For annual-event research examples and official calendar links, see [California event references](docs/california-event-reference.md). These references are not verified upcoming events or a popularity ranking.
+
+## App and event reviews
+
+Find **App reviews** in the footer and **Event reviews** in catalog activity details. Fictional examples are labeled, and approved customer quotes can be imported and exported through the [testimonial workflow](database/README.md#app-and-event-testimonials).
+
+## Pricing evidence and demo checkout
+
+Open the Bakersfield Museum of Art or CALM Zoo listing to see the published adult general admission price, source link, and date checked. Other listings show their price basis and a link to the venue. The sample catalog still describes general admission rather than availability or a price for a particular date or special event.
+
+Choose the number of adult admissions and **Complete demo checkout**. Each completed simulation saves a browser-local receipt containing the listing, quantity, simulated total, time, and reference. **Demo receipts** in the footer shows the receipts from this browser, including after reload. Demo checkout never asks for card information and charges $0.00. The receipt count measures completed simulations and does not establish unique customers, actual sales, or revenue.
+
+**FAQ** in the footer opens answers about discovery, pricing, saved plans, demo receipts, reviews, and organizer listings.

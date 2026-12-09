@@ -1,0 +1,26 @@
+[
+  {
+    "id": "demo-app-budget",
+    "listingId": null,
+    "quote": "I wanted an inexpensive Saturday out. I liked being able to narrow the list by budget before opening each listing.",
+    "displayName": "Fictional reviewer"
+  },
+  {
+    "id": "demo-app-plans",
+    "listingId": null,
+    "quote": "Saving a few ideas in My plans made it easier to decide where to take a friend visiting for the weekend.",
+    "displayName": "Fictional reviewer"
+  },
+  {
+    "id": "demo-river-walk",
+    "listingId": "bakersfield-river-walk",
+    "quote": "We wanted an easy outdoor outing. The listing gave us a starting point, so we could plan the rest of the afternoon around the walk.",
+    "displayName": "Fictional reviewer"
+  },
+  {
+    "id": "demo-haggin-market",
+    "listingId": "bakersfield-haggin-market",
+    "quote": "It was helpful to see the market listed as recurring. I checked the organizer’s site for the schedule before heading out.",
+    "displayName": "Fictional reviewer"
+  }
+]
