@@ -202,7 +202,7 @@ export const activities = [
     title: "Make room for a little inspiration",
     venue: "Bakersfield Museum of Art",
     category: "Arts & culture",
-    price: 10,
+    price: 12,
     time: "Daytime",
     duration: "1–2 hours",
     image: "art",

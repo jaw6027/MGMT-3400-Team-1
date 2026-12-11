@@ -90,3 +90,17 @@ SELECT * FROM interest_by_age WHERE source = 'survey';
 ```
 
 Use the same views with `source = 'fictional-demo'` in the fictional database to demonstrate reporting. To delete a respondent's profile and associated answers, enable `PRAGMA foreign_keys = ON` on that connection and delete the profile by its exact ID. Cascading deletion removes linked responses and selections. The Node tools enable foreign keys automatically. Never expose these files through a static host or commit collected responses to GitHub.
+
+## App and event testimonials
+
+The website shows a review section near the footer and in each catalog activity’s detail dialog. Four fictional examples are clearly labeled on the website and stored as completed testimonial records in the separate demo database. Run `npm run db:demo` for a fresh demo database. For an existing demo database, run `npm run db:testimonials:demo` to add the four records without affecting survey responses. Repeating the command leaves existing matching records in place.
+
+When a customer has approved both the exact quote and public attribution, prepare a JSON array in `local-data/testimonials.json`. Include a stable lowercase `id`, a `quote`, a `displayName` (use `Anonymous` if agreed), and `approved: true`. Set `listingId` to `null` for an app review or to the activity’s ID from `src/catalog.js` for an event review. The import rejects unfamiliar listing IDs, conflicting duplicate IDs, and records missing approval. Demo examples are available in `src/demo-testimonials.json`.
+
+```sh
+npm run db:testimonials:import -- local-data/testimonials.json
+npm run db:testimonials:export
+npm run build
+```
+
+Import writes to the private customer research database. Export replaces `src/published-testimonials.json` with the approved public fields only. The website uses this snapshot and shows demo examples for the app or an event until approved quotes exist for that specific subject. Reload the dev server page or rebuild and redeploy the static site after exporting. Only the generated public snapshot belongs in a deployment. If a reviewer withdraws permission, remove the testimonial from the private database by ID, then re-export and redeploy.

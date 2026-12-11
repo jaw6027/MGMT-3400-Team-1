@@ -70,3 +70,12 @@ JOIN survey_responses r ON r.id = s.response_id
 JOIN profiles p ON p.id = r.profile_id
 WHERE s.question = 'desired_feature'
 GROUP BY p.source, s.option;
+
+-- A null listing ID identifies a review of the Alpas app.
+CREATE TABLE IF NOT EXISTS testimonials (
+  id TEXT PRIMARY KEY NOT NULL,
+  listing_id TEXT,
+  quote TEXT NOT NULL CHECK(length(quote) BETWEEN 1 AND 1000),
+  display_name TEXT NOT NULL CHECK(length(display_name) BETWEEN 1 AND 80),
+  source TEXT NOT NULL CHECK(source IN ('approved-customer', 'fictional-demo'))
+);

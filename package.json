@@ -14,7 +14,10 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test tests/*.test.js",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:testimonials:demo": "node database/manage.js testimonials-demo",
+    "db:testimonials:import": "node database/manage.js testimonials-import",
+    "db:testimonials:export": "node database/manage.js testimonials-export"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
