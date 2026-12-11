@@ -108,3 +108,13 @@ Fictional event details introduce the host, list program languages, and give con
 The visual design uses warm cream, deep blue, gold, terracotta, and an original geometric weave. It does not claim to reproduce a named traditional textile. Cultural identity is also expressed through people gathering, sharing food, making art, and helping neighbors.
 
 The dashboard includes cultural feature requests and a manual translation-placement check. Its 19 automated scenarios include collection filtering with location, date, price, and age. Node tests additionally check glossary consistency, stacked translation markup, escaping of user text, and host/context metadata. Visual layout and translations still need group review in a browser before presentation.
+
+## Personalization and active mock updates
+
+The prototype now offers device-local interest profiles with multiple selections, a personalization toggle, saved-event buttons, and saved-only filtering. Selected interests combine with OR, then intersect every explicit search dimension. Saving an event does not override admission, price, date, or location filters. Empty profiles allow broad discovery. Clearing interests preserves saved events.
+
+Fictional dates roll to a future Pacific Saturday on session creation. A finite, scripted update feed adds a food pop-up, lowers a workshop price, changes a dance start time, reopens a sold-out workshop, changes a family-workshop venue, and cancels a DJ event. Cards, calendar counts, detail dialogs, and filters share one mutable session catalog. Cancellation notices remain available in the matching feed while canceled listings are excluded from discovery.
+
+Users can apply one change manually or opt into automatic advancement every 30 seconds while the page is visible. The timer stops after all six changes and can be paused. Restart restores the catalog, stops the timer, and keeps the device profile and saved IDs. These are local simulation updates, with no real organizer polling, account sync, push messages, email, or recurring background job.
+
+Model tests cover filtering, updates, isolation from baseline fixtures, Pacific date handling, and cancellation notices. App-handler tests use DOM stubs to check preferences, saves, update controls, detail dialogs, storage failure, and hidden-page behavior. Browser layout and screen-reader behavior still require manual review. The shared test report command runs all test files and preserves the team-maintained release checklist.

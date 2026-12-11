@@ -4,11 +4,11 @@
 
 **Verification date:** December 10, 2026 (Pacific).
 
-**Automated suite:** 30/30 passed · 0 failed.
+**Automated suite:** 48/48 passed · 0 failed.
 
 **Dashboard scenarios:** 19/19 passed. **Fictional records:** 15.
 
-This is a recorded verification run, not a live monitoring service. It covers the shared filtering engine and translation markup. Browser layout, keyboard accessibility, and cultural review remain manual checks on the dashboard.
+This is a recorded verification run, not a live monitoring service. It covers baseline filters, personalization, simulated event changes, translation markup, and app handlers using DOM stubs. The 19 scenarios below use the original November fixtures; the interactive app rolls fictional dates forward to a future weekend. Browser layout, keyboard accessibility, and cultural review remain manual checks on the dashboard.
 
 | Scenario | Expected event IDs | Actual event IDs | Result |
 | --- | --- | --- | --- |
@@ -45,6 +45,13 @@ This is a recorded verification run, not a live monitoring service. It covers th
 - Tagalog terms render with English directly underneath.
 - User-entered markup remains escaped.
 - Approved cultural fixtures retain host, language, and context details.
+
+- Multiple personal interests combine with OR, while all other filter dimensions remain required.
+- Saved-only results intersect active filters; profile and save handlers persist device preferences.
+- New listings, price drops, time changes, reopened spots, venue changes, and cancellations update one session catalog.
+- Canceled saved events leave discovery and retain an activity notice with accessible event details.
+- Simulated auto updates skip hidden tabs, stop when exhausted, and restart cleanly.
+- Rolling demo dates preserve Pacific wall-clock hours in winter and summer.
 
 ## Refresh this report
 

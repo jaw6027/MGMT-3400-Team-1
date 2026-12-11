@@ -14,19 +14,29 @@ A local class prototype of Alpas discovery and a product test dashboard, based o
 
 Open `index.html` in a modern browser. No install or account is required. The interface uses optional Google Fonts and falls back to system fonts offline. All app logic and fictional sample events are local.
 
-The demo starts in **November 2026**, where its sample events are concentrated on **November 28–30**, with one overnight event continuing into December 1. Reset returns to the sample month. Previous/next month controls let you inspect other months.
+The interactive demo rolls its fictional listings forward to a **future Saturday in Pacific time**, with events over the following three days. The banner shows the exact demo dates. Original November 2026 fixtures remain unchanged for repeatable baseline filter tests.
 
 ## Try a group demonstration
 
-1. Choose Bakersfield and November 28: five events match.
+1. Choose Bakersfield and the first Saturday shown in the demo banner: five events match before generating updates.
 2. Set a maximum price of 0: only the free market remains.
-3. Reset, choose November 28, select admission 18+, mood Dancing, and starts at/after 7 PM: only the Filipino pop dance social remains.
+3. Reset, choose that Saturday, select admission 18+, mood Dancing, and starts at/after 7 PM: only the Filipino pop dance social remains.
 4. Change to Orange County with those filters: the Santa Ana dance social appears.
-5. Reset, choose November 29, and open the 21+ after-dark event to see its overnight schedule.
+5. Reset, choose the following Sunday, and open the 21+ after-dark event to see its overnight schedule.
 6. Open Team dashboard, add a request, change its status, and tick a manual check.
 7. Select Run tests: the 19 expected-result scenarios should pass.
 8. Choose the shared-meals collection and set maximum price to zero: the food market has free admission, with food purchases clearly separate.
-9. Choose Visalia, November 29, and the community-cooperation collection: the neighborhood care day appears.
+9. Choose Visalia, the following Sunday, and the community-cooperation collection: the neighborhood care day appears.
+
+## Personal interests and active mock updates
+
+Choose any combination of Food, Arts, Family, Music, Outdoors, and Community. With **Match my interests** enabled, events can match any selected interest; location, date, price, age, time, mood, collection, and the explicit interest filter still all apply. Disable the toggle to browse broadly without erasing your profile.
+
+Use **Save event** on a card, then turn on **Saved events only**. Preferences and saves persist on this device when browser storage is available. They do not sync across devices or teammates. Saved IDs are retained through a demo restart; a saved newly announced event reappears after its announcement is replayed.
+
+**Next mock update** applies six scripted changes in order: a new food pop-up, a workshop price drop from $25 to $12, a dance social moving from 7 PM to 8 PM, reopened songwriting spots, a family-workshop venue change, and a canceled DJ night. The activity feed, calendar dots, cards, filters, and event details all read the updated session catalog. Canceled events leave discovery, while their update notices can still be opened from the feed, including with the saved-only filter.
+
+**Start auto updates** advances the same simulation every 30 seconds while the page is visible. Pause it at any time; it stops after the final change. **Restart demo** restores initial mock listings and stops the timer while keeping interests and saves. Reloading the standalone app starts a new simulation session. Nothing polls real organizers or sends email, push, or background notifications.
 
 ## Filipino culture and bilingual copy
 
@@ -42,7 +52,7 @@ With Node.js 18 or later:
 
 ```powershell
 cd prototypes/filipino-culture
-node --test tests/engine.test.cjs
+node --test
 ```
 
 Run these commands from the repository root, or run only the `node` command if already in this prototype folder. Its own package configuration keeps these tests independent of the parent application's module settings.
@@ -56,6 +66,9 @@ The Node tests use the same engine as the prototype and include additional bound
 - `app.js`: UI interactions and local request/checklist storage.
 - `engine.js`: fictional fixtures, shared filters, and dashboard test scenarios.
 - `bilingual.js`: shared Tagalog-to-English display glossary.
+- `activity.js`: rolling fictional dates, interest selection, and scripted session updates.
+- `tests/activity.test.cjs`: personalization, update, cancellation, and time-zone behavior.
+- `tests/app.test.cjs`: app-handler and persistence checks with DOM stubs; no visual browser certification.
 - `tests/engine.test.cjs`: automated engine checks.
 
 This prototype has no production database, accounts, verified live events, organizer tools, notifications, or ticket transactions. Existing references to ticketing and venue partners describe potential future relationships.

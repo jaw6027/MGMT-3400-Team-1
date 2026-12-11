@@ -2,7 +2,8 @@
 const $ = id => document.getElementById(id);
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const bilingualText = AlpasCopy.render;
-const state = { month: '2026-11', date: '', collection: '' };
+let demoSession = AlpasActivity.createSession();
+const state = { month: demoSession.anchor.slice(0, 7), date: '', collection: '' };
 const dateText = date => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z'));
 const timeText = value => new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }).format(new Date(value));
 const priceText = event => event.price === null ? 'Price unknown' : event.price === 0 ? 'Free' : '$' + event.price;
@@ -14,6 +15,48 @@ function readSaved(key, fallback, validator) {
     return validator(value) ? value : fallback;
   } catch { storageAvailable = false; return fallback; }
 }
+let profile = AlpasActivity.normalizeProfile(readSaved('alpas.profile.v1', {}, value => value && typeof value === 'object'));
+let savedIds = readSaved('alpas.saved.v1', [], value => Array.isArray(value) && value.every(id => typeof id === 'string' && (Alpas.events.some(event => event.id === id) || id === 'N01')));
+savedIds = [...new Set(savedIds)];
+let automaticUpdates = null;
+let updateNotice = '';
+function personalOptions() { return { personalizedOnly: $('personalized-only').checked, savedOnly: $('saved-only').checked, savedIds }; }
+function matchingEvents(selection) { return AlpasActivity.selectEvents(demoSession.events, selection, profile, personalOptions()); }
+function renderEventCard(event) {
+  const isSaved = savedIds.includes(event.id);
+  const matchedInterest = profile.interests.includes(event.interest);
+  return `<article class="event-card">
+    <div class="event-art ${event.theme}" aria-hidden="true"><span>${event.icon}</span><small>${event.interest.toUpperCase()}</small></div>
+    <div class="event-content"><div class="event-tags">${event.sponsored ? '<span class="sponsored">Sponsored · demo</span>' : '<span>LOCAL FINDS</span>'}${event.status === 'sold-out' ? '<span class="sold-out">Sold out</span>' : ''}<span>${ageText(event)}</span>${event.lastUpdateType ? `<span class="update-badge">${escapeHTML(event.lastUpdateType)}</span>` : ''}</div>
+    <h3><button class="event-title" data-event="${event.id}">${bilingualText(event.title)}</button></h3>
+    ${matchedInterest ? `<p class="interest-match">Matches your interest: ${escapeHTML(event.interest)}</p>` : ''}
+    <p>${dateText(Alpas.localDate(event.start))} · ${timeText(event.start)} PT</p><p>${escapeHTML(event.city)} · ${escapeHTML(event.venue)}</p>
+    <div class="card-bottom"><strong>${priceText(event)}</strong><button class="text-button" data-event="${event.id}" aria-label="View ${escapeHTML(event.title)} details">Take a look ↗</button></div>
+    <button class="save-event secondary-button" data-save="${event.id}" aria-pressed="${isSaved}">${isSaved ? 'Saved · remove' : 'Save event'}</button></div></article>`;
+}
+function renderActivity() {
+  const updates = AlpasActivity.matchingUpdates(demoSession, filters(), profile, personalOptions());
+  $('activity-feed').innerHTML = updates.length ? updates.map(update => {
+    const event = demoSession.events.find(item => item.id === update.eventId);
+    return `<article class="activity-item"><div><span class="update-badge">${escapeHTML(update.type)} · mock</span>${savedIds.includes(event.id) ? '<span class="saved-label">Saved event</span>' : ''}</div><h3><button class="event-title" data-update-event="${event.id}">${bilingualText(event.title)}</button></h3><p>${escapeHTML(update.message)}</p><small>${escapeHTML(event.city)} · ${update.sequence ? 'Simulation step ' + update.sequence : 'Initial demo listing'}</small></article>`;
+  }).join('') : '<p class="field-help">No mock updates match this search yet. Broaden your filters or generate the next update.</p>';
+  $('activity-status').textContent = `${automaticUpdates ? 'Auto updates on' : 'Auto updates paused'} · ${demoSession.step}/${AlpasActivity.updateCount} mock changes generated.${updateNotice ? ' ' + updateNotice : ''}`;
+  $('next-update').disabled = demoSession.step >= AlpasActivity.updateCount;
+  $('toggle-updates').disabled = demoSession.step >= AlpasActivity.updateCount;
+  $('toggle-updates').textContent = automaticUpdates ? 'Pause auto updates' : 'Start auto updates';
+  $('toggle-updates').setAttribute('aria-pressed', String(Boolean(automaticUpdates)));
+}
+function stopAutoUpdates() {
+  if (automaticUpdates !== null) clearInterval(automaticUpdates);
+  automaticUpdates = null;
+}
+function advanceUpdate() {
+  const update = AlpasActivity.applyNext(demoSession);
+  if (!update) return;
+  updateNotice = `${savedIds.includes(update.eventId) ? 'Saved event update: ' : ''}${update.message}`;
+  if (demoSession.step >= AlpasActivity.updateCount) { stopAutoUpdates(); updateNotice += ' All mock changes have been shown; restart to try again.'; }
+  renderDiscovery(); renderMetrics();
+}
 const seedRequests = [
   { title: 'Calendar with location, date, and price filters', priority: 'P0', status: 'Prototype ready' },
   { title: 'Age, mood, interest, and evening filters', priority: 'P0', status: 'Prototype ready' },
@@ -22,7 +65,9 @@ const seedRequests = [
   { title: 'Community review and regional-language support', priority: 'P1', status: 'Backlog' },
   { title: 'Verified organizer submissions and duplicate review', priority: 'P1', status: 'Backlog' },
   { title: 'Save events and opt in to reminders', priority: 'P1', status: 'Backlog' },
-  { title: 'Partner promotion with clear sponsored labels', priority: 'P2', status: 'Backlog' }
+  { title: 'Partner promotion with clear sponsored labels', priority: 'P2', status: 'Backlog' },
+  { title: 'Personal interest profiles and saved-event filters', priority: 'P0', status: 'Prototype ready' },
+  { title: 'Simulated event updates with calendar synchronization', priority: 'P0', status: 'Prototype ready' }
 ];
 const statuses = ['Backlog', 'In progress', 'Prototype ready', 'Validated'];
 const validRequests = value => Array.isArray(value) && value.every(item => item && typeof item.title === 'string' && ['P0', 'P1', 'P2'].includes(item.priority) && statuses.includes(item.status));
@@ -58,7 +103,7 @@ function renderCollections() {
 function renderDiscovery() {
   renderCollections();
   const selection = filters();
-  const monthEvents = Alpas.search({ ...selection, date: '' });
+  const monthEvents = matchingEvents({ ...selection, date: '' });
   const [year, month] = state.month.split('-').map(Number);
   $('month-title').textContent = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1)));
   const offset = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
@@ -69,13 +114,16 @@ function renderDiscovery() {
     const count = monthEvents.filter(event => Alpas.coversDate(event, date)).length;
     return `<button class="day ${state.date === date ? 'selected' : ''}" data-date="${date}" aria-pressed="${state.date === date}" aria-label="${dateText(date)}, ${count} matching events"><span>${day}</span><span class="date-dot ${count ? 'has-events' : ''}"></span></button>`;
   }).join('');
-  const matches = Alpas.search(selection);
+  const matches = matchingEvents(selection);
   $('results-title').textContent = state.date ? dateText(state.date) : `Around ${selection.location}`;
   $('result-count').textContent = `${matches.length} ${matches.length === 1 ? 'experience' : 'experiences'}`;
-  $('events').innerHTML = matches.length ? matches.map(event => `<article class="event-card"><div class="event-art ${event.theme}" aria-hidden="true"><span>${event.icon}</span><small>${event.interest.toUpperCase()}</small></div><div class="event-content"><div class="event-tags">${event.sponsored ? '<span class="sponsored">Sponsored · demo</span>' : '<span>LOCAL FINDS</span>'}${event.status === 'sold-out' ? '<span class="sold-out">Sold out</span>' : ''}<span>${ageText(event)}</span></div><h3><button class="event-title" data-event="${event.id}">${bilingualText(event.title)}</button></h3><p>${dateText(Alpas.localDate(event.start))} · ${timeText(event.start)} PT</p><p>${escapeHTML(event.city)} · ${escapeHTML(event.venue)}</p><div class="card-bottom"><strong>${priceText(event)}</strong><button class="text-button" data-event="${event.id}" aria-label="View ${escapeHTML(event.title)} details">Take a look ↗</button></div></div></article>`).join('') : '<div class="empty"><span>↗</span><h3>A little more room to explore</h3><p>No matches for these filters. Try another date, place, or budget.</p><p class="field-help">Demo events are concentrated on November 28–30, 2026.</p><button class="primary" id="demo-reset">Explore the demo events</button></div>';
+  $('events').innerHTML = matches.length ? matches.map(renderEventCard).join('') : `<div class="empty"><span>↗</span><h3>A little more room to explore</h3><p>No matches for your filters, interests, or saved selection.</p><p class="field-help">Fictional sample events begin ${dateText(demoSession.anchor)}. Turn off “Saved events only” or “Match my interests” to broaden your search.</p><button class="primary" id="demo-reset">Reset search filters</button></div>`;
+  $('saved-count').textContent = `${savedIds.length} saved`;
+  $('demo-period').textContent = `Fictional demo events · ${dateText(demoSession.anchor)} – ${dateText(AlpasActivity.addDays(demoSession.anchor, 3))} · Simulated updates, not live listings · Pacific time`;
+  renderActivity();
 }
 function resetFilters() {
-  state.month = '2026-11'; state.date = ''; state.collection = '';
+  state.month = demoSession.anchor.slice(0, 7); state.date = ''; state.collection = '';
   $('location').value = 'Bakersfield';
   for (const id of ['age', 'price', 'time', 'mood', 'interest']) $(id).value = '';
   renderDiscovery();
@@ -101,18 +149,16 @@ $('calendar').addEventListener('click', event => {
   const button = event.target.closest('[data-date]');
   if (button) { state.date = button.dataset.date; renderDiscovery(); $('calendar').querySelector(`[data-date="${state.date}"]`).focus(); }
 });
-$('events').addEventListener('click', event => {
-  if (event.target.closest('#demo-reset')) return resetFilters();
-  const button = event.target.closest('[data-event]');
-  if (!button) return;
-  const item = Alpas.events.find(candidate => candidate.id === button.dataset.event);
-  $('event-detail').innerHTML = `<div class="eyebrow">FICTIONAL DEMO EVENT · ${item.id}</div><h2>${bilingualText(item.title)}</h2><p>${bilingualText(item.description)}</p><dl><dt>When</dt><dd>${dateText(Alpas.localDate(item.start))}, ${timeText(item.start)} – ${dateText(Alpas.localDate(item.end))}, ${timeText(item.end)} PT</dd><dt>Where</dt><dd>${escapeHTML(item.venue)}, ${escapeHTML(item.city)}</dd><dt>Admission</dt><dd>${ageText(item)} · ${priceText(item)}</dd><dt>Status</dt><dd>${item.status === 'sold-out' ? 'Sold out' : 'Scheduled'}${item.sponsored ? ' · Sponsored demo placement' : ''}</dd><dt>Moods</dt><dd>${item.moods.join(', ')}</dd></dl><div class="detail-note">No tickets are sold here. Real event listings will include verified organizer details and an external booking link when available.</div>`;
+function openEventDetail(id) {
+  const item = demoSession.events.find(candidate => candidate.id === id);
+  if (!item) return;
+  $('event-detail').innerHTML = `<div class="eyebrow">FICTIONAL DEMO EVENT · ${item.id}</div><h2>${bilingualText(item.title)}</h2><p>${bilingualText(item.description)}</p><dl><dt>When</dt><dd>${dateText(Alpas.localDate(item.start))}, ${timeText(item.start)} – ${dateText(Alpas.localDate(item.end))}, ${timeText(item.end)} PT</dd><dt>Where</dt><dd>${escapeHTML(item.venue)}, ${escapeHTML(item.city)}</dd><dt>Admission</dt><dd>${ageText(item)} · ${priceText(item)}</dd><dt>Status</dt><dd>${item.status === 'canceled' ? 'Canceled' : item.status === 'sold-out' ? 'Sold out' : 'Scheduled'}${item.sponsored ? ' · Sponsored demo placement' : ''}</dd><dt>Moods</dt><dd>${item.moods.join(', ')}</dd></dl><div class="detail-note">No tickets are sold here. Real event listings will include verified organizer details and an external booking link when available.</div>`;
   const context = document.createElement('section');
   context.className = 'cultural-context';
   context.innerHTML = `<h3>Meet the gathering</h3><p><strong>Demo host:</strong> ${escapeHTML(item.host)}</p><p><strong>Event languages:</strong> ${item.languages.map(escapeHTML).join(', ')}</p><p class="field-help">These labels describe the fictional program; translation support is not implied.</p><h3>A little context</h3><p>${bilingualText(item.culturalNote)}</p><p class="field-help">Fictional host and program. Real listings will be reviewed with their organizers.</p>`;
   $('event-detail').querySelector('.detail-note').before(context);
   $('event-dialog').showModal();
-});
+}
 $('close-dialog').addEventListener('click', () => $('event-dialog').close());
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
   for (const view of ['discover', 'team']) $(view).hidden = view !== button.dataset.view;
@@ -122,7 +168,7 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
   });
 }));
 function renderMetrics() {
-  const values = [[requests.length, 'Feature requests'], [`${checks.filter(Boolean).length}/${checks.length}`, 'Manual release checks'], [latestResults ? `${latestResults.filter(item => item.passed).length}/${latestResults.length}` : '—', 'Automated scenarios'], [Alpas.events.length, 'Fictional test records']];
+  const values = [[requests.length, 'Feature requests'], [`${checks.filter(Boolean).length}/${checks.length}`, 'Manual release checks'], [latestResults ? `${latestResults.filter(item => item.passed).length}/${latestResults.length}` : '—', 'Baseline filter scenarios'], [demoSession.events.length, 'Fictional session records']];
   $('metrics').innerHTML = values.map(([value, label]) => `<div class="panel metric"><strong>${value}</strong><span>${label}</span></div>`).join('');
 }
 function renderRequests() {
@@ -157,6 +203,55 @@ $('run-tests').addEventListener('click', () => {
   $('test-results').innerHTML = latestResults.map(result => `<tr><td>${bilingualText(result.name)}</td><td>${result.expected.join(', ') || 'None'}</td><td>${result.actual.join(', ') || 'None'}</td><td><span class="test-status ${result.passed ? 'pass' : 'fail'}">${result.passed ? 'PASS' : 'FAIL'}</span></td></tr>`).join('');
   $('test-summary').textContent = `${latestResults.filter(item => item.passed).length} of ${latestResults.length} scenarios passed · Run ${new Date().toLocaleTimeString()}`;
   renderMetrics();
+});
+$('personal-interests').innerHTML = AlpasActivity.interests.map(interest => `<label class="interest-choice"><input type="checkbox" value="${interest}" ${profile.interests.includes(interest) ? 'checked' : ''}><span>${interest}</span></label>`).join('');
+$('personalized-only').checked = readSaved('alpas.personalized.v1', profile.interests.length > 0, value => typeof value === 'boolean');
+function persistProfile() {
+  save('alpas.profile.v1', profile);
+  save('alpas.personalized.v1', $('personalized-only').checked);
+  $('preference-note').textContent = storageAvailable ? 'Preferences saved on this device. Multiple interests match any selected category; other search filters still apply.' : 'Browser storage is unavailable. Preferences and saves last only for this session.';
+}
+$('personal-interests').addEventListener('change', () => {
+  profile = AlpasActivity.normalizeProfile({ interests: [...$('personal-interests').querySelectorAll('input:checked')].map(input => input.value) });
+  $('personalized-only').checked = profile.interests.length > 0;
+  persistProfile(); renderDiscovery();
+});
+$('personalized-only').addEventListener('change', () => { persistProfile(); renderDiscovery(); });
+$('saved-only').addEventListener('change', renderDiscovery);
+$('clear-personalization').addEventListener('click', () => {
+  profile = { interests: [] };
+  $('personal-interests').querySelectorAll('input').forEach(input => { input.checked = false; });
+  $('personalized-only').checked = false;
+  persistProfile(); renderDiscovery();
+});
+$('events').addEventListener('click', event => {
+  if (event.target.closest('#demo-reset')) return resetFilters();
+  const saveButton = event.target.closest('[data-save]');
+  if (saveButton) {
+    const id = saveButton.dataset.save;
+    savedIds = savedIds.includes(id) ? savedIds.filter(savedId => savedId !== id) : [...savedIds, id];
+    save('alpas.saved.v1', savedIds);
+    if (!storageAvailable) $('preference-note').textContent = 'Browser storage is unavailable. Preferences and saves last only for this session.';
+    renderDiscovery();
+    ($('events').querySelector(`[data-save="${id}"]`) || $('saved-only')).focus();
+    return;
+  }
+  const button = event.target.closest('[data-event]');
+  if (button) openEventDetail(button.dataset.event);
+});
+$('activity-feed').addEventListener('click', event => {
+  const button = event.target.closest('[data-update-event]');
+  if (button) openEventDetail(button.dataset.updateEvent);
+});
+$('next-update').addEventListener('click', advanceUpdate);
+$('toggle-updates').addEventListener('click', () => {
+  if (automaticUpdates) stopAutoUpdates();
+  else automaticUpdates = setInterval(() => { if (!document.hidden) advanceUpdate(); }, 30000);
+  renderActivity();
+});
+$('restart-updates').addEventListener('click', () => {
+  stopAutoUpdates(); demoSession = AlpasActivity.createSession(); updateNotice = 'Demo restarted. Your interests and saved choices were kept.';
+  resetFilters(); renderMetrics();
 });
 renderDiscovery(); renderRequests();
 if (!storageAvailable) $('storage-note').textContent = 'Browser storage is unavailable. Changes last only for this session.';

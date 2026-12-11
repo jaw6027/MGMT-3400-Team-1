@@ -21,7 +21,7 @@ Everyone opening this page sees the same committed project status. Share this pa
 | Language | English translations directly below authored Tagalog terms |
 | Interactive prototype | Built; browser layout and accessibility review pending |
 | Automated verification | [Latest recorded run and expected/actual results](docs/test-report.md) |
-| Event records | Fictional November 2026 fixtures; no verified live listings |
+| Event records | Fictional listings roll forward to a future Saturday; original November fixtures remain for baseline tests |
 | Team progress | Shared here through GitHub; the local app's browser checkmarks are separate |
 | Public launch | Not yet ready; real event verification and shared application storage remain planned |
 
@@ -39,10 +39,12 @@ P0 = prototype essentials · P1 = pilot work · P2 = future enhancement. Owners 
 | F06 | Browser, mobile, and accessibility review | P0 | To do | Unassigned | Complete the manual release checklist below |
 | F07 | Verified organizer submissions and duplicate review | P1 | Backlog | Unassigned | Implement source, reviewer, freshness, and audit records |
 | F08 | Friends' invitations and shared outing plans | P1 | Backlog | Unassigned | Save a group plan and share a stable event link |
-| F09 | Saved events and opt-in reminders | P1 | Backlog | Unassigned | Confirm time zones and cancellation notifications |
+| F09 | Saved events and opt-in reminders | P1 | Partly prototype ready | Unassigned | Device-local saved events work; real reminders and shared accounts remain planned |
 | F10 | Shared app accounts and persistent team editing | P1 | Backlog | Unassigned | Replace per-browser storage with authenticated shared data |
 | F11 | Regional-language support and community review | P1 | Backlog | Unassigned | Identify reviewers and organizer-provided language support |
 | F12 | Partner promotions | P2 | Backlog | Unassigned | Establish agreements, campaign dates, and clear disclosure |
+| F13 | Personal interests and saved-only filtering | P0 | Prototype ready | Unassigned | Choose multiple interests, combine filters, save events, and reload preferences |
+| F14 | Active mock-event updates | P0 | Prototype ready | Unassigned | Generate six changes or enable the 30-second visible-page simulation; verify calendar and details stay consistent |
 
 ### New feature requests
 
@@ -68,6 +70,11 @@ These shared manual checks begin unchecked. Automated engine results do not comp
 - [ ] Review cultural descriptions, host context, and event language labels with the group.
 - [ ] Test keyboard navigation and a narrow/mobile screen in the interactive prototype.
 - [ ] Confirm fictional event labels and prepare the group's demonstration.
+- [ ] Select multiple interests and confirm they intersect location, budget, date, and other filters.
+- [ ] Save an event, reload, and check device-local preferences and saved choices.
+- [ ] Generate every mock update; check price, time, venue, reopened spots, and cancellation behavior.
+- [ ] Confirm a canceled saved event leaves results and retains a usable activity notice.
+- [ ] Start and pause auto updates; confirm hidden pages do not advance and restart restores initial listings.
 
 ## Cultural collections
 
@@ -83,16 +90,18 @@ Everyone is welcome. Sample hosts and events are fictional; regional and individ
 
 ## Calendar and filter demonstration
 
-All dates below are in **November 2026**, in Pacific time. These are test scenarios, not upcoming event recommendations.
+Use the first Saturday shown in the interactive app's demo banner and the following Sunday, in Pacific time. These are fictional scenarios, not real event recommendations. Restart the demo to restore these initial outcomes.
 
 | Try this | Expected outcome |
 | --- | --- |
-| Bakersfield · November 28 | Five matching events |
-| Bakersfield · November 28 · maximum price $0 | One market with free admission; food costs separate |
-| Bakersfield · November 28 · 18+ · Dancing · starts at/after 7 PM | One Filipino pop dance social |
-| Orange County · November 28 · same evening filters | One Santa Ana dance social |
-| Bakersfield · November 29 · Dancing | The 21+ overnight event continuing from November 28 |
-| Visalia · November 29 · community-cooperation collection | One free neighborhood care event |
+| Bakersfield · first Saturday | Five matching events |
+| Bakersfield · first Saturday · maximum price $0 | One market with free admission; food costs separate |
+| Bakersfield · first Saturday · 18+ · Dancing · starts at/after 7 PM | One Filipino pop dance social |
+| Orange County · first Saturday · same evening filters | One Santa Ana dance social |
+| Bakersfield · following Sunday · Dancing | The 21+ overnight event continuing from Saturday |
+| Visalia · following Sunday · community-cooperation collection | One free neighborhood care event |
+| Bakersfield · first Saturday · Arts · max $15 · generate the first two updates | The workshop appears at its reduced $12 price |
+| Save the 21+ DJ event · generate all six updates | Event disappears from discovery; its cancellation remains in the matching saved-event feed |
 
 [See every expected and actual event ID](docs/test-report.md).
 
@@ -111,5 +120,6 @@ All dates below are in **November 2026**, in Pacific time. These are test scenar
 | Date | Update | Next action |
 | --- | --- | --- |
 | December 10, 2026 | Created this shared dashboard from the Filipino-culture prototype. | Assign owners, review translations, and complete browser checks. |
+| December 10, 2026 | Added saved interest profiles, saved-event filters, rolling mock dates, and six active update scenarios. | Review the updated prototype and refreshed test report. |
 
 Add dated updates here after committing team decisions. Keep private contact information and personal survey responses out of this public dashboard.
