@@ -1,5 +1,11 @@
 # Alpas prototype
 
+## Shared team dashboard
+
+[Open the shared dashboard](DASHBOARD.md) to view the feature board, shared release checklist, cultural collections, recorded test results, and project resources directly on GitHub. Everyone sees the same committed version. Use the dashboard's edit link to save team updates through GitHub; viewing requires no download.
+
+The interactive prototype's browser-only requests and checkmarks remain local. Record team decisions in the shared dashboard so teammates can see them.
+
 This chat's completed Filipino-culture prototype lives in `prototypes/filipino-culture/`, independently of the repository's existing application. Its HTML, styles, scripts, sample events, tests, and documentation are kept together here. The repository's root app and documentation are preserved.
 
 A local class prototype of Alpas discovery and a product test dashboard, based on the screenshot's suggestions to track feature requests, release checklists, and calendar/filter test cases.
