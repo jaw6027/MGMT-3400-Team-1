@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="engine.js"></script>
   <script defer src="bilingual.js"></script>
+  <script defer src="activity.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -16,10 +17,21 @@
     <span class="pill">FILIPINO ROOTS · EVERYONE WELCOME</span>
   </header>
   <main>
-    <div class="demo-note">A little room to explore. All events are fictional test data, dated November 2026. Times are Pacific.</div>
+    <div class="demo-note" id="demo-period">Fictional upcoming events · Simulated activity, not a live event service · Pacific time.</div>
     <section id="discover">
       <div class="hero cultural-hero"><div class="eyebrow">ROOTED IN CULTURE. CONNECTED BY COMMUNITY.</div><h1><span class="bilingual hero-greeting"><span lang="tl">Tara!</span><span class="translation" lang="en">Let’s go!</span></span><br>Make room for<br>real connection<span>.</span></h1><p>Share a meal. Discover Filipino creativity. Find a little community, wherever you are.</p><span class="welcome-note">Filipino roots. An open invitation to everyone.</span><div class="hero-weave" aria-hidden="true"></div></div>
+      <section class="panel personal-panel" aria-labelledby="personal-title">
+        <div class="section-heading"><div><div class="eyebrow">YOUR DAY, YOUR WAY</div><h2 id="personal-title">What gets you out the door?</h2></div><button id="clear-personalization" class="text-button">Clear interests</button></div>
+        <fieldset class="interest-options"><legend>Choose as many interests as you like</legend><div id="personal-interests"></div></fieldset>
+        <div class="personal-toggles"><label><input id="personalized-only" type="checkbox"> Match my interests</label><label><input id="saved-only" type="checkbox"> Saved events only</label><span id="saved-count" class="pill"></span></div>
+        <p id="preference-note" class="field-help" role="status">Preferences and saved events stay on this device. Choose interests to personalize your results.</p>
+      </section>
       <section class="collection-section" aria-labelledby="collections-title"><div class="section-heading"><div><div class="eyebrow">FIND YOUR WAY TOGETHER</div><h2 id="collections-title">A gathering for every kind of day</h2></div></div><p class="field-help">Choose a collection, then narrow by date, place, or budget. Everyone is welcome to join and learn.</p><div id="collections" class="collections"></div></section>
+      <section class="panel activity-panel" aria-labelledby="activity-title">
+        <div class="section-heading"><div><div class="eyebrow">MOCK COMMUNITY ACTIVITY</div><h2 id="activity-title">What’s changing around you</h2></div><div class="activity-actions"><button id="next-update" class="primary">Next mock update</button><button id="toggle-updates" class="secondary-button" aria-pressed="false">Start auto updates</button><button id="restart-updates" class="text-button">Restart demo</button></div></div>
+        <p class="field-help">Simulate new listings, price drops, schedule changes, and cancellations. Auto updates run every 30 seconds while this page is visible. The feed follows your current search and saved-event selection.</p>
+        <p id="activity-status" class="activity-status" role="status"></p><div id="activity-feed" class="activity-feed"></div>
+      </section>
       <div class="discovery-layout">
         <aside class="panel filters" aria-label="Event filters">
           <div class="section-heading"><h2>Make it your kind of day</h2><button id="reset" class="text-button">Reset</button></div>

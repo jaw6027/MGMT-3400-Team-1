@@ -30,6 +30,9 @@ const extraCSS = `
 #alpas-chat-preview .request-add{flex-wrap:wrap}
 #alpas-chat-preview .table-scroll{overflow-x:auto}
 #alpas-chat-preview .brand-word>.translation{color:var(--muted)}
+#alpas-chat-preview .secondary-button{background:var(--paper);color:var(--ink)}
+#alpas-chat-preview .secondary-button[aria-pressed=true]{background:light-dark(#293f67,#e7c879);color:light-dark(#fff,#202634)}
+#alpas-chat-preview .interest-choice:has(input:checked){background:light-dark(#f5e6c4,#414457);color:var(--ink)}
 @media(max-width:800px){#alpas-chat-preview .discovery-layout{grid-template-columns:1fr}#alpas-chat-preview .filters{position:static}#alpas-chat-preview .hero-weave{opacity:.15}#alpas-chat-preview .cultural-hero{padding-right:0}#alpas-chat-preview .collections{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){#alpas-chat-preview .collections{grid-template-columns:repeat(2,minmax(0,1fr))}#alpas-chat-preview .topbar{gap:14px}#alpas-chat-preview .request{grid-template-columns:22px 1fr 20px}#alpas-chat-preview .request select{grid-column:2}#alpas-chat-preview .remove-request{grid-column:3;grid-row:auto}#alpas-chat-preview .results-heading{flex-wrap:wrap}#alpas-chat-preview .calendar-panel>.section-heading{flex-wrap:wrap}}
 `;
@@ -48,6 +51,11 @@ let restoringPreview = false;
 function restorePreview(saved) {
   if (!saved || typeof saved !== 'object') return;
   restoringPreview = true;
+  if (saved.simulationAnchor === demoSession.anchor && Number.isInteger(saved.simulationStep) && saved.simulationStep >= 0 && saved.simulationStep <= AlpasActivity.updateCount && saved.simulationStep !== demoSession.step) {
+    stopAutoUpdates(); demoSession = AlpasActivity.createSession();
+    for (let step = 0; step < saved.simulationStep; step++) AlpasActivity.applyNext(demoSession);
+  }
+  if (typeof saved.savedOnly === 'boolean') $('saved-only').checked = saved.savedOnly;
   if (saved.filters) {
     const f = saved.filters;
     if (/^\\d{4}-\\d{2}$/.test(f.month || '')) state.month = f.month;
@@ -67,7 +75,7 @@ restorePreview(initialPreview);
 function persistPreview(){
   if(restoringPreview) return;
   const storage = Object.fromEntries(storageValues);
-  const privateContent = {filters:filters(),view:$('team').hidden?'discover':'team'};
+  const privateContent = {filters:filters(),view:$('team').hidden?'discover':'team',simulationStep:demoSession.step,simulationAnchor:demoSession.anchor,savedOnly:$('saved-only').checked};
   if(JSON.stringify(storage).length < 12000) privateContent.storage=storage;
   window.openai?.setWidgetState({modelContent:{location:$('location').value,date:state.date,collection:state.collection},privateContent})?.catch(()=>{});
 }
@@ -75,7 +83,7 @@ for(const name of ['click','change','input','submit']) previewRoot.addEventListe
 window.addEventListener('openai:set_globals',event=>{const saved=event.detail?.globals?.widgetState?.privateContent;if(saved) restorePreview(saved);});
 $('storage-note').textContent='Interactive class preview · Fictional events · No shared team account';
 `;
-const script = ['(function(){', setup, read('engine.js'), read('bilingual.js'), app, persistence, '})();'].join('\n');
+const script = ['(function(){', setup, read('engine.js'), read('bilingual.js'), read('activity.js'), app, persistence, '})();'].join('\n');
 const result = ['<div id="alpas-chat-preview">', '<style>', '@scope (#alpas-chat-preview) {', css, '}', extraCSS, '</style>', content, '</div>', '<script>', script, '</script>'].join('\n');
 fs.mkdirSync(path.dirname(destination), { recursive: true });
 fs.writeFileSync(destination, result);
