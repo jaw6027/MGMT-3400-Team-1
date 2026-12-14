@@ -159,3 +159,28 @@ Open the Bakersfield Museum of Art or CALM Zoo listing to see the published adul
 Choose the number of adult admissions and **Complete demo checkout**. Each completed simulation saves a browser-local receipt containing the listing, quantity, simulated total, time, and reference. **Demo receipts** in the footer shows the receipts from this browser, including after reload. Demo checkout never asks for card information and charges $0.00. The receipt count measures completed simulations and does not establish unique customers, actual sales, or revenue.
 
 **FAQ** in the footer opens answers about discovery, pricing, saved plans, demo receipts, reviews, and organizer listings.
+
+## Customer evidence tracker
+
+Open **Customer evidence** in the footer's **Organizer & business** group. This small research notebook groups records into **Young adults**, **Travelers**, and **Business payers / advertisers**, using the existing Alpas dialog and forms. It adds no backend or accounts and does not change the audience survey, private SQLite database, testimonials, calculator, event moderation, or receipts.
+
+Every record links its segment, source type/reference, source date, finding, pricing purpose/details, unanswered question, and decision/next step. Start with **Pending** when research has not been conducted: findings and pricing claims must remain empty. No real interviews or invented findings are seeded. Each segment honestly shows that real interview evidence is pending until the team supplies its own sourced records.
+
+Pricing purposes are deliberately separate:
+
+- **Activity/event spending budget** is what a visitor says they spend on outings; it is not a fee paid to Alpas.
+- **Willingness to pay Alpas for discovery** is a separately stated visitor response.
+- **Advertiser/promotional willingness to pay Alpas** belongs to business payers, separately from visitor budgets.
+- **Published venue admission prices** and **published promotion rates** describe supplier asking prices, not customer willingness to pay.
+
+The form limits pricing choices to the selected segment/source. Put supported amounts, currency, billing period, and source detail in **Pricing evidence / terms**, or leave it **Not assessed / pending**. Use one record per finding/pricing purpose and reference the same anonymous interview ID if appropriate. Counts describe records, not unique people; multiple records from one interview must not be reported as multiple customers.
+
+**Team-reported real interview** and **Published price reference** records require a source, date, finding, and an explicit source-check attestation. This is a team assertion, not authentication or independent verification. Interview willingness-to-pay counts show stated responses, never validated purchases, sales, or forecast revenue. **Fictional / demo** records remain clearly labeled and never enter real-interview, budget-interview, or willingness-to-pay counts. Fictional testimonials, simulated receipts, calculator defaults, and audience responses are never imported or promoted into research evidence automatically.
+
+**Existing venue-price references** reuses the two source links and check dates already committed for the Museum of Art and CALM Zoo. These references were not reverified by the tracker, are not interviews, and are not assigned to customer segments automatically. No completed genuine interview or validated willingness-to-pay evidence has been supplied in the repository; collecting it remains the team's responsibility.
+
+Records persist under `alpas-customer-evidence` in the same browser only, with a 1,000-record limit. **Export evidence JSON** downloads those records with their segment/source/pricing labels for a private research handoff. There is no automatic team synchronization or import/edit workflow. Store exports privately; avoid names, contact information, or raw private transcripts in the app. Keep an anonymous ID and a reference to separately controlled notes instead. Damaged or unavailable storage disables additions/export rather than silently replacing records; failed writes retain the form. Preserve/export any important data before clearing this app's storage.
+
+This evidence JSON is separate from the SQLite survey import format: **do not pass it to `db:survey` or `db:import`**. See [the research database guide](database/README.md) for those existing tools. The tracker does not publish research notes as testimonials.
+
+`tests/evidence.test.js` checks source classification, segment and pricing separation, required links, pending states, persistence, and invalid storage. `tests/evidence.spec.js` exercises honest empty states, fictional records, export, persistence, source attestation, and storage failures on desktop and mobile. Test fixtures are synthetic and are not research findings or personal manual test results.

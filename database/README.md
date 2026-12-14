@@ -104,3 +104,11 @@ npm run build
 ```
 
 Import writes to the private customer research database. Export replaces `src/published-testimonials.json` with the approved public fields only. The website uses this snapshot and shows demo examples for the app or an event until approved quotes exist for that specific subject. Reload the dev server page or rebuild and redeploy the static site after exporting. Only the generated public snapshot belongs in a deployment. If a reviewer withdraws permission, remove the testimonial from the private database by ID, then re-export and redeploy.
+
+## Segment evidence notebook
+
+The website's **Customer evidence** tool complements these survey tools with browser-local, segment-organized research notes. It links a source/date, finding, pricing purpose, unanswered question, and next step for Young adults, Travelers, and Business payers / advertisers. It starts without real interviews; pending records make missing research explicit. Fictional records and published prices are counted separately from team-reported interviews. The source-check checkbox is a self-reported attestation, not independent validation.
+
+Survey `activity_budget` measures spending on activities. It does **not** measure willingness to pay Alpas for discovery or advertiser/promotional willingness to pay. Those are explicit, separate purposes in the evidence notebook. Neither simulated checkout receipts nor fictional testimonials establish real sales or willingness to pay.
+
+**Export evidence JSON** preserves the notebook's labels for private team review. It does not write to this SQLite database and uses a different format from survey/browser-audience imports. Do not feed evidence exports into `db:survey` or `db:import`. Keep exports and real interview notes out of the public repository; use anonymous source IDs and store original notes privately. See the root README's Customer evidence tracker section for limits and workflow.

@@ -2131,3 +2131,17 @@ footer { flex-wrap: wrap; }
   padding: 0 0 16px;
   line-height: 1.55;
 }
+
+/* Research records use the existing dialog and organizer form. */
+.evidence-body { overflow-wrap: anywhere; }
+.evidence-segment { border-top: 1px solid var(--line); padding: 20px 0; }
+.evidence-body p, .evidence-body dd { line-height: 1.6; }
+.evidence-record { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 16px; }
+.evidence-record h4 { margin: 0 0 12px; }
+.evidence-record dt { font-weight: 700; margin-top: 12px; }
+.evidence-record dd { margin: 4px 0 0; white-space: pre-wrap; }
+.evidence-pending { color: var(--muted); }
+.evidence-references { padding: 16px 0; }
+.evidence-references summary { cursor: pointer; font-weight: 700; }
+.organizer-form .evidence-attestation { display: flex; flex-direction: row; align-items: flex-start; }
+.evidence-attestation input { width: auto; margin-top: 4px; flex-shrink: 0; }
